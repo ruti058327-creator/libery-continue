@@ -80,6 +80,24 @@ app.post('/books/:id/borrow', (req, res) => {
 
     res.send(book);
 });
+app.post('/books/:id/return', (req, res) => {
+    const bookId = parseInt(req.params.id);
+    const book = books.find(b => b.id === bookId);
+
+    if (!book) {
+        return res.status(404).send("Book not found");
+    }
+
+    if (!book.isBorrowed) {
+        return res.status(400).send("Book is not currently borrowed");
+    }
+
+
+    book.isBorrowed = false;
+    
+
+    res.send(book);
+});
 app.listen(PORT, () => {
     console.log(`Server is up and listening on port ${PORT}`);
 });
