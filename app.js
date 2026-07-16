@@ -36,6 +36,15 @@ app.use(logGetRequestDate);
 app.use('/api', apiRouter);
 
 
+
+const { notFoundHandler, globalErrorHandler } = require('./middlewares/error.middleware');
+
+app.use(notFoundHandler);
+
+app.use(globalErrorHandler);
+
+
+
 const PORT = 5000;
 app.listen(PORT, () => {
     console.log(`Server is running beautifully on port ${PORT}`);
