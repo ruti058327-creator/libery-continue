@@ -1,16 +1,14 @@
-const express = require('express');
-const cors = require('cors');
-const morgan = require('morgan');
-const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+import express from 'express';
+import cors from 'cors';
+import morgan from 'morgan';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+
+import bookRouter from './routes/book.route.js';
+import userRouter from './routes/user.route.js';
 
 
-const bookRouter = require('./routes/book.route');
-const userRouter = require('./routes/user.route');
-
-
-const { notFoundHandler, globalErrorHandler } = require('./middlewares/error.middleware');
-
+import { notFoundHandler, globalErrorHandler } from './middlewares/error.middleware.js';
 const app = express();
 
 app.use(helmet()); 

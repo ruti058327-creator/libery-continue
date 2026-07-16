@@ -1,30 +1,20 @@
+import books from '../db.js';
 
-const books = require('../db');
-const users = require('../usersDb'); 
-exports.getBooks = (req, res) => {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 3;
-    const startIndex = (page - 1) * limit;
-    const endIndex = page * limit;
-
-    const paginatedBooks = books.slice(startIndex, endIndex);
-    res.send(paginatedBooks);
+export const getBooks = (req, res) => {
+    res.send(books);
 };
 
-exports.getBookById = (req, res) => {
-    const bookId = parseInt(req.params.id);
-    const book = books.find(b => b.id === bookId);
+export const getBookById = (req, res) => {
+    const id = parseInt(req.params.id);
+    const book = books.find(b => b.id === id);
     if (!book) return res.status(404).send("Book not found");
     res.send(book);
 };
 
-exports.addBook = (req, res) => {
-    const { name, category, price } = req.body;
+export const addBook = (req, res) => {
     const newBook = {
         id: books.length + 1,
-        name,
-        category,
-        price,
+        ...req.body,
         isBorrowed: false,
         borrowHistory: []
     };
@@ -32,67 +22,40 @@ exports.addBook = (req, res) => {
     res.status(201).send(newBook);
 };
 
-exports.updateBook = (req, res) => {
-    const bookId = parseInt(req.params.id);
-    const book = books.find(b => b.id === bookId);
-    if (!book) return res.status(404).send("Book not found for update");
-
-    const { name, category, price } = req.body;
-    book.name = name || book.name;
-    book.category = category || book.category;
-    book.price = price || book.price;
-
+export const updateBook = (req, res) => {
+    const id = parseInt(req.params.id);
+    const book = books.find(b => b.id === id);
+    if (!book) return res.status(404).send("Book not found");
+    
+    Object.assign(book, req.body);
     res.send(book);
 };
 
-exports.borrowBook = (req, res) => {
-    const { userId } = req.body; 
-    const bookId = parseInt(req.params.id);
+export const deleteBook = (req, res) => {
+    const id = parseInt(req.params.id);
+    const index = books.findIndex(b => b.id === id);
+    if (index === -1) return res.status(404).send("Book not found");
+    
+    books.splice(index, 1);
+    res.send({ message: "Book deleted successfully" });
+};
 
-
-    const book = books.find(b => b.id === bookId);
+export const borrowBook = (req, res) => {
+    const id = parseInt(req.params.id);
+    const book = books.find(b => b.id === id);
     if (!book) return res.status(404).send("Book not found");
     if (book.isBorrowed) return res.status(400).send("Book is already borrowed");
-
-    const user = users.find(u => u.id === parseInt(userId));
-    if (!user) return res.status(404).send("User not found");
-
-    // 3. עדכון פרטי הספר
+    
     book.isBorrowed = true;
-    book.borrowHistory.push({
-        userId: user.id,
-        borrowDate: new Date().toISOString()
-    });
-
-    user.borrowedBooks.push(bookId);
-
-    res.send({ message: "Book borrowed successfully", book, user });
+    res.send(book);
 };
 
-// ביצוע החזרה (מעדכן גם את המשתמש!)
-exports.returnBook = (req, res) => {
-    const { userId } = req.body;
-    const bookId = parseInt(req.params.id);
-
-    const book = books.find(b => b.id === bookId);
+export const returnBook = (req, res) => {
+    const id = parseInt(req.params.id);
+    const book = books.find(b => b.id === id);
     if (!book) return res.status(404).send("Book not found");
     if (!book.isBorrowed) return res.status(400).send("Book is not currently borrowed");
-
-    const user = users.find(u => u.id === parseInt(userId));
-    if (!user) return res.status(404).send("User not found");
-
+    
     book.isBorrowed = false;
-    user.borrowedBooks = user.borrowedBooks.filter(id => id !== bookId);
-
-    res.send({ message: "Book returned successfully", book, user });
-};
-
-exports.deleteBook = (req, res) => {
-    const bookId = parseInt(req.params.id);
-    const bookIndex = books.findIndex(b => b.id === bookId);
-
-    if (bookIndex === -1) return res.status(404).send("Book not found");
-
-    books.splice(bookIndex, 1);
-    res.send("Book deleted successfully");
+    res.send(book);
 };
