@@ -4,6 +4,8 @@ import morgan from 'morgan';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 
+import { connectToDB } from './config/db.js';
+
 import bookRouter from './routes/book.route.js';
 import userRouter from './routes/user.route.js';
 
@@ -30,6 +32,8 @@ app.use('/api/users', userRouter);
 app.use(notFoundHandler);
 
 app.use(globalErrorHandler);
+
+await connectToDB();
 
 const PORT = 5000;
 app.listen(PORT, () => {
