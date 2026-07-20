@@ -1,9 +1,9 @@
-
-exports.blockOnShabbat = (restrictedDays) => {
+export const blockOnShabbat = (restrictedDays) => {
     return (req, res, next) => {
         const date = req.currentDate; 
         const day = date.getDay(); 
         const hour = date.getHours(); 
+        
         if (restrictedDays.includes(day)) {
             if (day === 5 && hour >= 12) {
                 return res.status(503).send("האתר סגור לרגל שבת החל מיום שישי בשעה 12:00.");
@@ -12,7 +12,6 @@ exports.blockOnShabbat = (restrictedDays) => {
                 return res.status(503).send("האתר יהיה פתוח במוצאי שבת החל מהשעה 22:00.");
             }
         }
-
 
         next();
     };
