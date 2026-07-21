@@ -1,61 +1,105 @@
-import books from '../db.js';
+import { Book } from '../models/book.model.js';
 
-export const getBooks = (req, res) => {
-    res.send(books);
+export const getBooks = async (req, res, next) => {
+    try {
+        const books = await Book.find();
+        res.send(books);
+    } catch (error) {
+        error.status = 400;
+        next(error);
+    }
 };
 
-export const getBookById = (req, res) => {
-    const id = parseInt(req.params.id);
-    const book = books.find(b => b.id === id);
-    if (!book) return res.status(404).send("Book not found");
-    res.send(book);
+export const getBookById = async (req, res, next) => {
+    try { 
+        const id = req.params.id;
+        const book = await Book.findById(id);
+        if (!book) return res.status(404).send("Book not found");
+        res.send(book);
+    } catch (error) {
+        error.status = 400; 
+        next(error);
+    }
 };
 
-export const addBook = (req, res) => {
-    const newBook = {
-        id: books.length + 1,
-        ...req.body,
-        isBorrowed: false,
-        borrowHistory: []
-    };
-    books.push(newBook);
-    res.status(201).send(newBook);
+export const addBook = async (req, res, next) => {
+    try {
+        const newBook = new Book({
+            ...req.body,
+            isBorrowed: false,
+            borrowHistory: []
+        });
+        
+        // שומרים במסד הנתונים
+        await newBook.save();
+        res.status(201).send(newBook);
+    } catch (error) {
+        error.status = 400;
+        next(error);
+    }
 };
 
-export const updateBook = (req, res) => {
-    const id = parseInt(req.params.id);
-    const book = books.find(b => b.id === id);
-    if (!book) return res.status(404).send("Book not found");
-    
-    Object.assign(book, req.body);
-    res.send(book);
+export const updateBook = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        
+        // findByIdAndUpdate מעדכנת ומחזירה את המסמך. 
+        // new: true מבטיח שנקבל את הספר המעודכן ולא את הגרסה הישנה.
+        const book = await Book.findByIdAndUpdate(id, req.body, { new: true });
+        
+        if (!book) return res.status(404).send("Book not found");
+        res.send(book);
+    } catch (error) {
+        error.status = 400;
+        next(error);
+    }
 };
 
-export const deleteBook = (req, res) => {
-    const id = parseInt(req.params.id);
-    const index = books.findIndex(b => b.id === id);
-    if (index === -1) return res.status(404).send("Book not found");
-    
-    books.splice(index, 1);
-    res.send({ message: "Book deleted successfully" });
+export const deleteBook = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const book = await Book.findByIdAndDelete(id);
+        
+        if (!book) return res.status(404).send("Book not found");
+        res.send({ message: "Book deleted successfully" });
+    } catch (error) {
+        error.status = 400;
+        next(error);
+    }
 };
 
-export const borrowBook = (req, res) => {
-    const id = parseInt(req.params.id);
-    const book = books.find(b => b.id === id);
-    if (!book) return res.status(404).send("Book not found");
-    if (book.isBorrowed) return res.status(400).send("Book is already borrowed");
-    
-    book.isBorrowed = true;
-    res.send(book);
+export const borrowBook = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const book = await Book.findById(id);
+        
+        if (!book) return res.status(404).send("Book not found");
+        if (book.isBorrowed) return res.status(400).send("Book is already borrowed");
+        
+        book.isBorrowed = true;
+        // שומרים את השינוי בחזרה למסד הנתונים
+        await book.save();
+        res.send(book);
+    } catch (error) {
+        error.status = 400;
+        next(error);
+    }
 };
 
-export const returnBook = (req, res) => {
-    const id = parseInt(req.params.id);
-    const book = books.find(b => b.id === id);
-    if (!book) return res.status(404).send("Book not found");
-    if (!book.isBorrowed) return res.status(400).send("Book is not currently borrowed");
-    
-    book.isBorrowed = false;
-    res.send(book);
+export const returnBook = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const book = await Book.findById(id);
+        
+        if (!book) return res.status(404).send("Book not found");
+        if (!book.isBorrowed) return res.status(400).send("Book is not currently borrowed");
+        
+        book.isBorrowed = false;
+        // שומרים את השינוי בחזרה למסד הנתונים
+        await book.save();
+        res.send(book);
+    } catch (error) {
+        error.status = 400;
+        next(error);
+    }
 };
