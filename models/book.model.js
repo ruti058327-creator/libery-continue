@@ -3,14 +3,18 @@ import mongoose from 'mongoose';
 const bookSchema = new mongoose.Schema({
     name: {
         type: String,
-        required: true
+        required: true,
+        unique: true,
+        minlength: 2,
+        maxlength: 20
     },
     price: {
         type: Number,
         required: true
     },
     categories: [{
-        type: String
+        type: String,
+        enum: ['Thriller', 'Drama', 'Comedy', 'Sci-Fi', 'Children'] 
     }],
     author: {
         name: {
