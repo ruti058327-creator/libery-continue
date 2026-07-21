@@ -1,74 +1,83 @@
+import User from '../models/user.model.js'; 
 
-import users from '../usersDb.js';
 
-export const getAllUsers = (req, res) => {
-    res.send(users);
+export const getAllUsers = async (req, res) => {
+    try {
+        const users = await User.find();
+        res.status(200).json(users);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 };
 
-export const signUp = (req, res) => {
-    const { username, email, password } = req.body;
-
-    if (!username || !email || !password) {
-        return res.status(400).send("All fields are required");
+export const signUp = async (req, res) => {
+    try {
+        const newUser = new User(req.body);
+        await newUser.save();
+        res.status(201).json(newUser);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
     }
-    const newUser = {
-        id: users.length + 1,
-        username,
-        email,
-        password,
-        borrowedBooks: []
-    };
-
-    users.push(newUser);
-    res.status(201).send(newUser);
 };
 
-export const signIn = (req, res) => {
-    const { username, password } = req.body;
 
-    const user = users.find(u => u.username === username && u.password === password);
+export const signIn = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        const user = await User.findOne({ email: email, password: password });
 
-    if (!user) {
-        return res.status(401).send("Invalid username or password");
+        if (!user) {
+            return res.status(401).json({ message: 'אימייל או סיסמה שגויים' });
+        }
+
+        res.status(200).json({ message: "Sign-in successful!", user });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
-
-    res.send({ message: "Sign-in successful!", user });
 };
 
-export const getUserById = (req, res) => {
-    const id = parseInt(req.params.id);
-    const user = users.find(u => u.id === id);
-    
-    if (!user) {
-        return res.status(404).send("User not found");
+
+export const getUserById = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id);
+        
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        res.status(200).json(user);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
-    res.send(user);
 };
 
-export const updateUser = (req, res) => {
-    const id = parseInt(req.params.id);
-    const user = users.find(u => u.id === id);
-    
-    if (!user) {
-        return res.status(404).send("User not found");
+
+export const updateUser = async (req, res) => {
+    try { 
+        const updatedUser = await User.findByIdAndUpdate(
+            req.params.id, 
+            req.body, 
+            { new: true, runValidators: true } 
+        );
+        
+        if (!updatedUser) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        res.status(200).json(updatedUser);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
     }
-
-    const { username, email, password } = req.body;
-    if (username) user.username = username;
-    if (email) user.email = email;
-    if (password) user.password = password;
-
-    res.send(user);
 };
 
-export const deleteUser = (req, res) => {
-    const id = parseInt(req.params.id);
-    const index = users.findIndex(u => u.id === id);
-    
-    if (index === -1) {
-        return res.status(404).send("User not found");
-    }
 
-    users.splice(index, 1);
-    res.send({ message: "User deleted successfully" });
+export const deleteUser = async (req, res) => {
+    try {
+        const deletedUser = await User.findByIdAndDelete(req.params.id);
+        
+        if (!deletedUser) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        res.status(200).json({ message: "User deleted successfully" });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 };
