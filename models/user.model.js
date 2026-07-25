@@ -34,7 +34,21 @@ const userSchema = new mongoose.Schema({
             type: String,
             required: true
         }
-    }]
+    }],
+    currentLoans:[{
+bookId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Book' 
+    },
+    name: {
+        type: String,
+        required: true
+    },
+     date:{
+        type:Date,
+        default: Date.now
+     }     
+ } ]
 });
 
 const User = mongoose.model('User', userSchema);
