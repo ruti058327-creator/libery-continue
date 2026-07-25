@@ -24,24 +24,10 @@ export const signUp = async (req, res) => {
 export const signIn = async (req, res) => {
     try {
         const { email, password } = req.body;
-
-        // מחפשים את המשתמש רק לפי אימייל (בלי הססמה, כי היא מוצפנת ב-DB)
-        const user = await User.findOne({ email: email });
-
-        if (!user) {
-            return res.status(401).json({ message: 'אימייל או סיסמה שגויים' });
-        }
-
-        // משווים בין הססמה שהוקלדה לבין ה-hash השמור, בעזרת המתודה שהגדרנו במודל
-        const isMatch = await user.comparePassword(password);
-
-        if (!isMatch) {
-            return res.status(401).json({ message: 'אימייל או סיסמה שגויים' });
-        }
-
+        const user = await User.verifyPassword(email, password);
         res.status(200).json({ message: "Sign-in successful!", user });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(401).json({ message: error.message });
     }
 };
 
